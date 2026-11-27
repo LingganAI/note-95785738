@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f3fa">
+<title>口喷记账</title>
+<style>
+:root{font:15px system-ui,-apple-system,"PingFang SC",sans-serif;color:#211735;background:#f3f0fa;--violet:#623eb4;--muted:#61586e;--edge:#e9e1f3;--ink:#211735}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9865ff;outline-offset:3px}main{max-width:760px;margin:auto;padding:28px 16px 110px}.brand,.line,.tabs,nav,.row,.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{margin:0 2px 24px}.mark{display:inline-grid;place-items:center;background:#ded0ff;color:#462080;width:38px;height:38px;border-radius:13px;margin-right:8px}.brand strong{font-size:18px}.tag{font-size:12px;color:#543282;background:#e9defc;border-radius:30px;padding:5px 10px}.hero{background:radial-gradient(ellipse at 95% 0,#7851af 0,transparent 66%),#362052;border-radius:25px;padding:25px;color:white}.hero p{margin:5px 0 0;color:#ede2ff}.hero h1{font-size:25px;margin:0}.money{font-size:clamp(34px,9vw,52px);font-weight:760;letter-spacing:-.05em;margin:8px 0}.hero .line{border-top:1px solid #ffffff40;padding-top:14px;margin-top:14px}.hero small{color:#e8d9ff;font-size:16px}.hero input{max-width:155px;margin-top:10px;background:#f5ecff;color:#37234d}.hero button{background:#efe6ff;color:#391959}.panel{padding:18px;margin-top:14px;background:white;border:1px solid var(--edge);border-radius:20px}.panel h2{font-size:18px;margin:0}.panel-head{margin-bottom:12px}.sub,small{color:var(--muted)}.sub{margin:7px 0;font-size:13px}.action,.tabs button,.bar,.back{border:0;border-radius:12px;background:#eee5fa;color:#4b2c82;padding:9px 12px;font-weight:650}.tabs{justify-content:flex-start;flex-wrap:wrap;margin-top:13px}.tabs button[aria-pressed=true]{background:#58388f;color:white}.row{padding:12px 0;border-bottom:1px solid var(--edge)}.row:last-child{border-bottom:0}.row small{display:block;margin-top:4px}.row strong{flex-shrink:0;font-variant-numeric:tabular-nums}.positive{color:#176747}.bar{width:100%;text-align:left;margin:5px 0;background:#f6f2fd;color:var(--ink)}.bar .line{gap:8px}.track{display:block;height:8px;background:#ede5f7;border-radius:8px;overflow:hidden;margin:8px 0}.track i{display:block;background:#8760c6;height:100%;border-radius:8px}.goal .track i{background:#488b6c}.note{background:#e6f0e7;border:1px solid #d7e9dc;color:#234c38}.note p{margin:0}.stat{font-size:25px;font-weight:750}.nav-shell{position:fixed;bottom:0;left:0;right:0;background:#fffeff;border-top:1px solid var(--edge);padding:6px 12px max(7px,env(safe-area-inset-bottom))}nav{max-width:730px;margin:auto;gap:4px}nav button{background:none;border:0;border-radius:14px;flex:1;padding:8px 1px;color:var(--muted);font-size:13px}nav button span{display:block;font-size:20px;line-height:1.25}nav button[aria-current=page]{background:#ede3ff;color:#4a2487;font-weight:750}label{display:grid;gap:5px;margin:10px 0;color:var(--ink)}input,select{width:100%;min-width:0;background:#fff;border:1px solid #cfc2e1;border-radius:9px;padding:9px;color:var(--ink)}.period{max-width:160px}.grid{display:grid;gap:14px}.grid .panel{margin:0}.grid{margin-top:14px}dialog{border:0;border-radius:21px;width:min(94vw,420px);padding:20px;color:var(--ink)}dialog::backdrop{background:#22133599}dialog h2{margin:0}form .line{margin-top:12px}.hint{color:#63326c}.day{margin:16px 0 2px;color:var(--muted);font-size:13px}.total{font-size:24px;font-weight:750}.status{margin:0 0 9px;color:#4b2c82}[hidden]{display:none!important}@media(min-width:650px){main{padding-top:35px}.grid{grid-template-columns:1fr 1fr}}
+
+.hero > .line:first-child{border:0;padding:0;margin:0}
+.ledger-totals{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid #ffffff40;padding-top:16px;margin-top:18px}
+.ledger-totals span{font-size:16px;color:#ede2ff}
+.ledger-totals .money{display:block;font-size:clamp(23px,5.6vw,43px);overflow-wrap:anywhere}
+.stats-tabs{margin-top:0;gap:6px}.stats-tabs button{flex:1;padding-inline:4px;white-space:nowrap}
+.range-caption{margin:14px 0 0;color:var(--ink);font-size:clamp(16px,3.4vw,20px);font-weight:750;font-variant-numeric:tabular-nums}
+.stats-kind{justify-content:flex-end}
+.stats-kind button{min-width:80px;min-height:44px;padding:9px 16px;border:1px solid #cbb7e7;font-size:16px}
+.stats-kind button[aria-pressed=true]{border-color:#58388f}.range-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.composition{display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin-top:15px}
+.donut{flex:none;width:126px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin-inline:auto}
+.donut span{width:58%;aspect-ratio:1;border-radius:50%;background:#fff}
+.legend{flex:1 1 220px;list-style:none;margin:0;padding:0;min-width:0}
+.legend li{display:grid;grid-template-columns:10px minmax(0,1fr) auto 44px;align-items:center;gap:6px;padding:6px 0}
+.legend li span{overflow-wrap:anywhere}.legend small{text-align:right}.swatch{width:9px;height:9px;border-radius:50%}
+.trend{display:block;width:100%;height:auto;margin:8px 0}
+.trend-details{margin-top:12px}.trend-details summary{color:#4b2c82;cursor:pointer}.trend-details dt,.trend-details dd{margin:3px 0}
+.ledger-hero h1{margin-bottom:12px}.hero .ledger-top{padding:0;margin:0;border:0;flex-wrap:wrap}
+.stepper{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;gap:8px;text-align:center;font-size:clamp(16px,3.8vw,20px);font-weight:750;font-variant-numeric:tabular-nums}
+.stepper button{font-size:23px;line-height:1;padding:5px;min-height:38px}.ledger-tools,.ledger-balances,.trend-totals{display:flex;flex-wrap:wrap;gap:8px 16px}
+.ledger-tools{gap:6px}.ledger-overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(78px,108px);gap:12px;align-items:center;margin-top:20px}
+.ledger-overview .money{display:block;overflow-wrap:anywhere}.ledger-balances{margin-top:10px}.hero .visibility{font-size:12px;padding:5px 9px}
+.hero .budget-shortcut{aspect-ratio:1;border:2px solid #d7c4f4;border-radius:50%;padding:8px;display:grid;place-content:center;gap:2px;overflow-wrap:anywhere}.hero .budget-shortcut small{color:#573a82}
+.hero .ledger-filter{padding-top:10px}.hero .ledger-filter input{margin:0;max-width:none}.ledger-filter button{flex-shrink:0}
+.day-group+.day-group{border-top:1px solid var(--edge);margin-top:10px}.day-summary{margin-top:10px;flex-wrap:wrap}.day-summary h3{font-size:15px;margin:0}.day-summary small{font-variant-numeric:tabular-nums}
+.nav-shell nav .quick-add{font-weight:750;color:#4a2487}.quick-add span{background:#623eb4;color:white;width:34px;height:34px;border-radius:50%;margin:-12px auto 3px;display:grid;place-items:center}
+.stats-controls .stats-kind{margin:0 0 14px}.stats-controls .stats-kind button{flex:1;min-width:0;padding-inline:4px}.stats-controls .stepper{margin-top:15px}
+[data-trend-point]{cursor:pointer}.trend-point{color:#4a2487;font-weight:650}.trend-totals{margin:12px 0;color:var(--muted)}.trend-totals strong{color:var(--ink);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main>
+<header class="brand"><strong><span class="mark" aria-hidden="true">◖◗</span>口喷记账</strong><span class="tag">示例账本</span></header>
+<p id="status" class="status" role="status" hidden></p>
+<div id="screen"></div>
+</main>
+<div class="nav-shell"><nav aria-label="导航">
+<button data-tab="today" aria-current="page"><span aria-hidden="true">⌂</span>流水</button>
+<button data-tab="flow"><span aria-hidden="true">≡</span>统计</button>
+<button class="quick-add" data-add><span aria-hidden="true">＋</span>补记一笔</button>
+<button data-tab="budget"><span aria-hidden="true">◔</span>预算</button>
+<button data-tab="goal"><span aria-hidden="true">◎</span>目标</button>
+</nav></div>
+<dialog id="entry"><form id="entry-form">
+<h2>补记一笔</h2>
+<label>类型<select id="kind" name="kind"><option value="out">支出</option><option value="in">收入</option><option value="save">已存入</option></select></label>
+<label>金额（元）<input name="amount" type="number" inputmode="decimal" min="0.01" max="99999999" step="0.01" required></label>
+<label>日期<input name="day" type="date" required></label>
+<label id="category-field">分类<select name="cat" id="category"></select></label>
+<label id="custom-category-field" hidden>自定义分类<input name="customCategory" id="custom-category" maxlength="16" placeholder="例如 宠物用品" disabled></label>
+<label>备注（选填）<input name="note" maxlength="80" placeholder="例如 午饭"></label>
+<p id="entry-message" class="hint" role="status"></p>
+<div class="line"><button class="back" type="button" data-close>取消</button><button class="action">保存</button></div>
+</form></dialog>
+<script>
+const el = id => document.getElementById(id);
+const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
+const seed = {
+  entries:[
+    ['2026-11-27','out','餐饮',3800,'午饭'],['2026-11-27','out','交通',2600,'打车'],
+    ['2026-11-27','out','餐饮',1800,'咖啡'],['2026-11-27','in','副业',200000,'咨询费'],
+    ['2026-11-25','out','日用',11300,'日用品'],['2026-11-23','out','住房',95000,'房租'],
+    ['2026-11-22','out','餐饮',16400,'聚餐'],['2026-11-20','save','存款',180000,'确认存入'],
+    ['2026-10-27','out','餐饮',6200,'晚餐'],['2026-10-10','in','工资',560000,'工资']
+  ],
+  settings:{'2026-11':{budget:300000,goal:300000},'2026-10':{budget:280000,goal:250000}}
+};
+let state = structuredClone(seed);
+async function loadState(){
+  try {
+    const r = await fetch('data.json?t=' + Date.now(), {cache:'no-store'});
+    const d = await r.json();
+    if (d && Array.isArray(d.entries) && d.settings) state = d;
+  } catch(e) {}
+  render();
+}
+let tab = 'today', day = today, month = day.slice(0,7), type = 'out', statsPeriod = 'month';
+let ledgerMonth = month, ledgerDate = '', search = '', showSearch = false, showCalendar = false;
+let statsAnchor = today, hideAmounts = false;
+let customStart = today.slice(0,7) + '-01', customEnd = today;
+const cents = value => {
+  const [whole, fraction = ''] = String(value).split('.');
+  return Number(whole)*100 + Number(fraction.padEnd(2,'0'));
+};
+const money = value => '¥' + (value/100).toLocaleString('zh-CN',{maximumFractionDigits:2});
+const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const sum = rows => rows.reduce((total,row)=>total+row[3],0);
+const byKind = (rows,kind) => rows.filter(row=>row[1]===kind);
+const monthRows = period => state.entries.filter(row=>row[0].startsWith(period + '-'));
+const dayRows = date => state.entries.filter(row=>row[0]===date);
+const config = period => state.settings[period] ?? {};
+const amount = (rows,kind) => sum(byKind(rows,kind));
+const progress = (value,max) => '<span class="track" role="progressbar" aria-label="完成比例" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+(max ? Math.min(100,Math.round(value/max*100)) : 0)+'"><i style="width:'+(max ? Math.min(100,value/max*100) : 0)+'%"></i></span>';
+const row = (item, masked = false) => '<div class="row"><div>'+escapeHtml(item[4] || item[2])+'<small>'+escapeHtml(item[2])+'</small></div><strong class="'+(item[1]==='in'?'positive':'')+'">'+(item[1]==='out'?'−':item[1]==='in'?'+':'')+(masked?'••••':money(item[3]))+'</strong></div>';
+const empty = '<p class="sub">这个范围暂无记录。</p>';
+const title = name => '<h1>'+name+'</h1>';
+const period = () => '<input class="period" aria-label="选择月份" type="month" id="period" value="'+month+'">';
+function budgetCard(p, today) {
+  const limit = config(p).budget;
+  const spent = amount(monthRows(p),'out');
+  const remaining = limit === undefined ? 0 : limit-spent;
+  const [year,m] = p.split('-').map(Number);
+  const days = new Date(year,m,0).getDate();
+  const daysText = p===day.slice(0,7) ? ' · 从所选日到月底还剩 '+(days-Number(day.slice(-2)))+' 天' : '';
+  return '<section class="panel"><div class="panel-head"><h2>本月预算</h2>'+(today?'<button class="action" data-go="budget">详情</button>':'')+'</div>'+
+    (limit===undefined?'<p class="sub">该月尚未设置预算。</p>':'<div class="stat">'+money(Math.abs(remaining))+'</div><p class="sub">'+(remaining<0?'已超出预算':'剩余预算')+daysText+'</p>'+progress(spent,limit))+
+    '<p class="sub">本月已花 '+money(spent)+(limit===undefined?'':' / '+money(limit))+(today?' · 今日已花 '+money(amount(dayRows(day),'out')):'')+'</p></section>';
+}
+function goalCard(p, today) {
+  const target = config(p).goal;
+  const saved = amount(monthRows(p),'save');
+  return '<section class="panel goal"><div class="panel-head"><h2>本月存款目标</h2>'+(today?'<button class="action" data-go="goal">详情</button>':'')+'</div><div class="stat">'+money(saved)+'</div>'+
+    '<p class="sub">已确认存入'+(target===undefined?' · 尚未设置目标':' / '+money(target))+'</p>'+
+    (target===undefined?'':progress(saved,target)+'<p class="sub">'+(saved>=target?'本月目标已完成':'距目标还差 '+money(target-saved))+'</p>')+'</section>';
+}
+function groupedRows(rows, masked = false) {
+  const groups = new Map();
+  for (const item of rows.slice().reverse().sort((a,b) => b[0].localeCompare(a[0]))) {
+    if (!groups.has(item[0])) groups.set(item[0], []);
+    groups.get(item[0]).push(item);
+  }
+  const display = value => masked ? '••••' : money(value);
+  return [...groups].map(([date, items]) => `<section class="day-group">
+    <div class="line day-summary"><h3>${dayLabel.format(asDate(date))}</h3>
+    <small>支 ${display(amount(items,'out'))} · 收 ${display(amount(items,'in'))}</small></div>
+    ${items.map(item => row(item, masked)).join('')}
+  </section>`).join('') || empty;
+}
+function stepper(label, field) {
+  return `<div class="stepper">
+    <button class="action" data-${field}-step="-1" aria-label="上一个时段">‹</button>
+    <span>${label}</span>
+    <button class="action" data-${field}-step="1" aria-label="下一个时段">›</button>
+  </div>`;
+}
+function ledgerPage() {
+  const rows = monthRows(ledgerMonth);
+  const spent = amount(rows,'out');
+  const income = amount(rows,'in');
+  const limit = config(ledgerMonth).budget;
+  const display = value => hideAmounts ? '••••' : money(value);
+  const query = search.trim().toLowerCase();
+  const details = rows.filter(item => (!ledgerDate || item[0] === ledgerDate) &&
+    (!query || [item[2],item[4],String(item[3]/100)].some(value => value.toLowerCase().includes(query))));
+  return `<section class="hero ledger-hero">
+    <h1>流水</h1>
+    <div class="line ledger-top">
+      ${stepper(monthLabel(ledgerMonth), 'ledger')}
+      <div class="ledger-tools">
+        <button class="action" data-search aria-expanded="${showSearch}">搜索</button>
+        <button class="action" data-calendar aria-expanded="${showCalendar}">日历</button>
+      </div>
+    </div>
+    ${showSearch ? `<form id="search-form" class="line ledger-filter"><input id="ledger-search" name="query" type="search" placeholder="搜索分类、备注或金额" aria-label="搜索流水" value="${escapeHtml(search)}"><button class="action">搜索</button>${search ? '<button class="action" type="button" data-clear-search>清除</button>' : ''}</form>` : ''}
+    ${showCalendar ? `<div class="line ledger-filter"><input id="report-date" type="date" aria-label="跳转到日期" value="${ledgerDate || (ledgerMonth === today.slice(0,7) ? today : ledgerMonth+'-01')}">${ledgerDate ? '<button class="action" data-clear-date>查看整月</button>' : ''}</div>` : ''}
+    <div class="ledger-overview">
+      <div><span>本月支出</span>
+        <strong class="money">${display(spent)}</strong>
+        <button class="action visibility" data-mask aria-pressed="${hideAmounts}">${hideAmounts ? '显示金额' : '隐藏金额'}</button>
+        <div class="ledger-balances"><span>收入 <strong>${display(income)}</strong></span><span>结余 <strong>${display(income-spent)}</strong></span></div>
+      </div>
+      <button class="budget-shortcut" data-go="budget"><span>月预算</span><strong>${limit === undefined ? '去设置' : display(Math.abs(limit-spent))}</strong>${limit === undefined ? '' : `<small>${limit < spent ? '已超出' : '剩余'}</small>`}<span aria-hidden="true">→</span></button>
+    </div>
+  </section>
+  <section class="panel"><div class="panel-head"><h2>${ledgerDate ? '当日明细' : '本月明细'}</h2><small>${details.length} 笔</small></div>
+    ${groupedRows(details, hideAmounts)}
+  </section>`;
+}
+const periods = [['week','本周'],['month','本月'],['year','本年'],['custom','自定义']];
+const colors = ['#633eb4','#9270d2','#4c8a78','#bb69a0','#516eab','#b37a48','#807490'];
+const dayLabel = new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'short',timeZone:'UTC'});
+const monthLabel = value => Number(value.slice(0,4)) + '年' + Number(value.slice(5,7)) + '月';
+const asDate = value => new Date(value + 'T00:00:00Z');
+const isoDay = date => date.toISOString().slice(0,10);
+function shiftDay(value, offset) {
+  const date = asDate(value);
+  date.setUTCDate(date.getUTCDate() + offset);
+  return isoDay(date);
+}
+function monthEnd(value) {
+  const date = asDate(value.slice(0,7) + '-01');
+  date.setUTCMonth(date.getUTCMonth() + 1, 0);
+  return isoDay(date);
+}
+function shiftMonth(value, offset) {
+  const date = asDate(value.slice(0,7) + '-01');
+  date.setUTCMonth(date.getUTCMonth() + offset);
+  return isoDay(date);
+}
+function statsRange() {
+  const startOfMonth = statsAnchor.slice(0,7) + '-01';
+  if (statsPeriod === 'custom') return [customStart, customEnd];
+  if (statsPeriod === 'year') return [statsAnchor.slice(0,4) + '-01-01', statsAnchor.slice(0,4) + '-12-31'];
+  if (statsPeriod === 'month') return [startOfMonth, monthEnd(statsAnchor)];
+  const monday = shiftDay(statsAnchor, -((asDate(statsAnchor).getUTCDay() + 6) % 7));
+  return [monday, shiftDay(monday, 6)];
+}
+function categoryChart(rows, label, total) {
+  const totals = new Map();
+  for (const [, , name, value] of rows) totals.set(name, (totals.get(name) ?? 0) + value);
+  const ranked = [...totals].sort((a,b) => b[1] - a[1]);
+  const slices = ranked.length > colors.length
+    ? [...ranked.slice(0, colors.length - 1), ['其余分类', ranked.slice(colors.length - 1).reduce((acc, entry) => acc + entry[1], 0)]]
+    : ranked;
+  let offset = 0;
+  const stops = slices.map(([, value], i) => {
+    const start = offset / total * 100;
+    offset += value;
+    return `${colors[i]} ${start}% ${offset / total * 100}%`;
+  });
+  return `<section class="panel"><h2>${label}占比</h2>
+    <div class="composition">
+      <div class="donut" aria-hidden="true" style="background:conic-gradient(${stops.join(',')})"><span></span></div>
+      <ul class="legend">${slices.map(([name,value],i) => `<li><span class="swatch" style="background:${colors[i]}"></span><span>${escapeHtml(name)}</span><strong>${money(value)}</strong><small>${(value / total * 100).toLocaleString('zh-CN', {maximumFractionDigits:1})}%</small></li>`).join('')}</ul>
+    </div>
+  </section>`;
+}
+function trendChart(rows, label, start, end) {
+  const days = (asDate(end) - asDate(start)) / 86400000 + 1;
+  const firstYear = Number(start.slice(0,4));
+  const lastYear = Number(end.slice(0,4));
+  const yearly = days > 730;
+  const monthly = !yearly && days > 62;
+  const yearStep = Math.max(1, Math.ceil((lastYear - firstYear + 1) / 24));
+  const bucketKey = date => {
+    if (yearly) return String(firstYear + Math.floor((Number(date.slice(0,4)) - firstYear) / yearStep) * yearStep);
+    return monthly ? date.slice(0,7) : date;
+  };
+  const totals = new Map();
+  if (yearly) {
+    for (let year = firstYear; year <= lastYear; year += yearStep) totals.set(String(year), 0);
+  } else {
+    for (let cursor = start; cursor <= end; cursor = shiftDay(monthly ? monthEnd(cursor) : cursor, 1)) {
+      totals.set(bucketKey(cursor), 0);
+      if (monthly ? cursor.slice(0,7) === end.slice(0,7) : cursor === end) break;
+    }
+  }
+  for (const [date, , , value] of rows) {
+    const key = bucketKey(date);
+    totals.set(key, totals.get(key) + value);
+  }
+  const points = [...totals];
+  const peak = Math.max(...totals.values());
+  const total = sum(rows);
+  const coordinates = points.map(([,value],i) => [points.length === 1 ? 300 : 12 + i * 576 / (points.length - 1), 130 - value / (peak || 1) * 116]);
+  const unit = yearly ? (yearStep === 1 ? '按年' : `每 ${yearStep} 年`) : monthly ? '按月' : '按日';
+  const pointLabel = key => yearly && yearStep > 1 ? `${key}–${Math.min(Number(key) + yearStep - 1, lastYear)}` : key;
+  return `<section class="panel">
+    <div class="panel-head"><h2>${label}趋势</h2><small>${unit}</small></div>
+    <div class="trend-totals"><span>总${label} <strong>${money(total)}</strong></span><span>日均${label} <strong>${money(Math.round(total / days))}</strong></span></div>
+    <svg class="trend" viewBox="0 0 600 140" role="img" aria-label="${label}趋势曲线">
+      <path d="M12 14H588 M12 72H588 M12 130H588" fill="none" stroke="#e9e1f3"/>
+      <polyline points="${coordinates.map(point => point.join(',')).join(' ')}" fill="none" stroke="#633eb4" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      ${coordinates.map(([x,y],i) => `<g data-trend-point="${pointLabel(points[i][0])} · ${money(points[i][1])}"><circle cx="${x}" cy="${y}" r="11" fill="transparent"/><circle cx="${x}" cy="${y}" r="3.5" fill="#633eb4"/><title>${pointLabel(points[i][0])} ${money(points[i][1])}</title></g>`).join('')}
+    </svg>
+    <div class="line"><small>${start}</small><small>${end}</small></div>
+    <p class="sub trend-point" role="status" hidden></p>
+    <details class="trend-details"><summary>查看趋势数据</summary>
+      <dl>${points.map(([key,value]) => `<div class="line"><dt>${pointLabel(key)}</dt><dd>${money(value)}</dd></div>`).join('')}</dl>
+    </details>
+  </section>`;
+}
+function statsPage() {
+  const [start,end] = statsRange();
+  const label = type === 'in' ? '收入' : '支出';
+  const dateFormat = /^\d{4}-\d{2}-\d{2}$/;
+  const valid = dateFormat.test(start) && dateFormat.test(end) && start <= end;
+  const rows = valid ? state.entries.filter(row => row[1] !== 'save' && row[0] >= start && row[0] <= end) : [];
+  const selected = byKind(rows, type);
+  const total = sum(selected);
+  const rangeLabel = statsPeriod === 'month' ? monthLabel(start) : statsPeriod === 'year' ? start.slice(0,4) + '年' : start + ' 至 ' + end;
+  const income = amount(rows,'in');
+  const spent = amount(rows,'out');
+  return `<h1>统计</h1>
+  <section class="panel stats-controls">
+    <div class="tabs stats-kind" role="group" aria-label="统计类型">
+      ${[['out','支出'],['in','收入'],['bill','账单']].map(([value,name]) => `<button data-type="${value}" aria-pressed="${type === value}">${name}</button>`).join('')}
+    </div>
+    <div class="tabs stats-tabs" role="group" aria-label="统计时间">
+      ${periods.map(([value,name]) => `<button data-range="${value}" aria-pressed="${statsPeriod === value}">${name}</button>`).join('')}
+    </div>
+    ${statsPeriod === 'custom' ? `<div class="range-fields">
+      <label>开始日期<input id="stats-start" type="date" value="${customStart}"></label>
+      <label>结束日期<input id="stats-end" type="date" value="${customEnd}"></label>
+    </div>` : stepper(rangeLabel, 'stats')}
+    ${valid ? '' : '<p class="hint" role="status">请选择有效的日期范围，结束日期须在开始日期当天或之后。</p>'}
+  </section>
+  ${valid ? (type === 'bill'
+    ? `<section class="panel"><h2>账单汇总</h2><div class="trend-totals"><span>收入 <strong>${money(income)}</strong></span><span>支出 <strong>${money(spent)}</strong></span><span>结余 <strong>${money(income-spent)}</strong></span></div>${groupedRows(rows)}</section>`
+    : trendChart(selected,label,start,end) + (total ? categoryChart(selected,label,total) : `<section class="panel"><h2>${label}占比</h2>${empty}</section>`)) : ''}`;
+}
+function settingsPage(field) {
+  const isBudget = field==='budget';
+  const current = config(month)[field];
+  const label = isBudget?'月度总预算':'月度存款目标';
+  return '<div class="line">'+title(isBudget?'预算':'目标')+period()+'</div>'+(isBudget?budgetCard(month,false):goalCard(month,false))+
+    '<form class="panel" id="settings-form"><label>'+label+'（元）<input name="value" type="number" inputmode="decimal" step="0.01" min="0.01" max="99999999" required value="'+(current===undefined?'':current/100)+'"></label><button class="action">保存'+(isBudget?'预算':'目标')+'</button></form>'+
+    (isBudget?'':'<section class="panel"><div class="panel-head"><h2>存款记录</h2><button class="action" data-save>＋ 确认存入</button></div>'+(byKind(monthRows(month),'save').map(item => row(item)).join('')||empty)+'</section>');
+}
+function render(){
+  el('screen').innerHTML = tab==='today'?ledgerPage():tab==='flow'?statsPage():settingsPage(tab);
+  document.querySelectorAll('[data-tab]').forEach(button=>{
+    if(button.dataset.tab===tab) button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  });
+}
+function message(text){
+  el('status').textContent=text;
+  el('status').hidden=false;
+}
+function store(){
+  try {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/save', false);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.send(JSON.stringify(state));
+    return xhr.status === 200;
+  }
+  catch { return false; }
+}
+const presetCategories = {
+  out: ['餐饮','交通','购物','日用','水果零食','饮品','住房','水电费','通讯','医疗保险','社交','娱乐','宠物','运动','学习办公','旅游','其他支出'],
+  in: ['工资','副业','其他收入'],
+  save: ['存款']
+};
+function updateCustomCategory(focus = false) {
+  const active = el('category').value === '';
+  const field = el('custom-category');
+  el('custom-category-field').hidden = !active;
+  field.disabled = !active;
+  field.required = active;
+  if (active && focus) field.focus();
+}
+function categories(){
+  const kind = el('kind').value;
+  const choices = new Set(presetCategories[kind]);
+  if (kind !== 'save') {
+    for (const entry of byKind(state.entries, kind)) choices.add(entry[2]);
+  }
+  const options = [...choices].map(value => new Option(value, value));
+  if (kind !== 'save') options.push(new Option('＋ 自定义', ''));
+  el('category').replaceChildren(...options);
+  el('category-field').hidden = kind === 'save';
+  updateCustomCategory();
+}
+function openEntry(kind='out'){
+  el('entry-form').reset();
+  el('entry-message').textContent='';
+  el('kind').value=kind;
+  el('entry-form').elements.day.value=kind==='save' && tab==='goal' && month!==day.slice(0,7)?month+'-01':tab==='today'?(ledgerDate || (ledgerMonth===today.slice(0,7)?today:ledgerMonth+'-01')):today;
+  categories();
+  el('entry').showModal();
+}
+document.addEventListener('click',event=>{
+  const point = event.target.closest('[data-trend-point]');
+  if (point) {
+    const output = el('screen').querySelector('.trend-point');
+    output.textContent = point.dataset.trendPoint;
+    output.hidden = false;
+    return;
+  }
+  const button=event.target.closest('button');
+  if(!button) return;
+  if(button.dataset.tab || button.dataset.go){
+    const next=button.dataset.tab || button.dataset.go;
+    if(tab==='today') month=ledgerMonth;
+    tab=next; el('status').hidden=true; render(); window.scrollTo(0,0);
+  }else if(button.hasAttribute('data-add')) openEntry();
+  else if(button.hasAttribute('data-save')) openEntry('save');
+  else if(button.hasAttribute('data-close')) el('entry').close();
+  else if (button.dataset.ledgerStep) {
+    ledgerMonth = shiftMonth(ledgerMonth, Number(button.dataset.ledgerStep)).slice(0,7);
+    ledgerDate = '';
+    render();
+    el('screen').querySelector(`[data-ledger-step="${button.dataset.ledgerStep}"]`).focus();
+  } else if (button.dataset.statsStep) {
+    const step = Number(button.dataset.statsStep);
+    statsAnchor = statsPeriod === 'week' ? shiftDay(statsAnchor, step * 7)
+      : shiftMonth(statsAnchor, step * (statsPeriod === 'year' ? 12 : 1));
+    render();
+    el('screen').querySelector(`[data-stats-step="${step}"]`).focus();
+  } else if (button.hasAttribute('data-search')) {
+    showSearch = !showSearch;
+    if (!showSearch) search = '';
+    render();
+    (el('ledger-search') || el('screen').querySelector('[data-search]')).focus();
+  } else if (button.hasAttribute('data-calendar')) {
+    showCalendar = !showCalendar;
+    render();
+    (el('report-date') || el('screen').querySelector('[data-calendar]')).focus();
+  } else if (button.hasAttribute('data-clear-date')) {
+    ledgerDate = '';
+    render();
+    el('report-date').focus();
+  } else if (button.hasAttribute('data-clear-search')) {
+    search = '';
+    render();
+    el('ledger-search').focus();
+  } else if (button.hasAttribute('data-mask')) {
+    hideAmounts = !hideAmounts;
+    render();
+    el('screen').querySelector('[data-mask]').focus();
+  } else if (button.dataset.range) {
+    statsPeriod = button.dataset.range;
+    statsAnchor = today;
+    render();
+    el('screen').querySelector('[data-range="'+statsPeriod+'"]').focus();
+  } else if(button.dataset.type){type=button.dataset.type;render();el('screen').querySelector('[data-type="'+type+'"]').focus();}
+});
+document.addEventListener('change',event=>{
+  if(event.target.id==='period' && event.target.value){
+    month=event.target.value;render();el('period').focus();
+  }else if(event.target.id==='report-date' && event.target.value){
+    ledgerDate=event.target.value; ledgerMonth=ledgerDate.slice(0,7); el('status').hidden=true; render();el('report-date').focus();
+  }else if (event.target.id === 'stats-start' || event.target.id === 'stats-end') {
+    if (event.target.id === 'stats-start') customStart = event.target.value;
+    else customEnd = event.target.value;
+    render();
+    el(event.target.id).focus();
+  }else if(event.target.id==='kind') categories();
+  else if(event.target.id==='category') updateCustomCategory(true);
+});
+document.addEventListener('submit',event=>{
+  event.preventDefault();
+  const form=event.target, input=new FormData(form);
+  if (form.id === 'search-form') {
+    search = input.get('query');
+    render();
+    el('ledger-search').focus();
+  } else if(form.id==='entry-form'){
+    const value=cents(input.get('amount'));
+    if(!Number.isSafeInteger(value)||value<=0){el('entry-message').textContent='请输入有效金额。';return;}
+    const categoryName = input.get('cat') || input.get('customCategory')?.trim();
+    if (!categoryName) {
+      el('entry-message').textContent = '请输入自定义分类名称。';
+      el('custom-category').focus();
+      return;
+    }
+    state.entries.push([input.get('day'),input.get('kind'),categoryName,value,input.get('note').trim()]);
+    const saved=store();
+    if (tab === 'today') {
+      ledgerMonth = input.get('day').slice(0,7);
+      if (ledgerDate) ledgerDate = input.get('day');
+      search = '';
+    }
+    el('entry').close();
+    render();
+    message(saved?'已补记 '+money(value):'本次已补记，当前浏览器无法保留记录。');
+  }else if(form.id==='settings-form'){
+    const value=cents(input.get('value'));
+    if(!Number.isSafeInteger(value)||value<=0) return;
+    state.settings[month]={...config(month),[tab]:value};
+    const saved=store();render();
+    message(saved?'已保存 '+money(value):'本次已更新，当前浏览器无法保留设置。');
+  }
+});
+render();
+loadState();
+setInterval(loadState, 5000);   // 每 5 秒重读 data.json，语音入账后自动刷新
+</script>
+</body>
+</html>
